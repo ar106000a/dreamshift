@@ -40,3 +40,8 @@ test('an address with one pair of parentheses stays whole in a link and an image
     assert.match(out, /Mercury_\(planet\)\.png/, name);
   }
 });
+
+test('a tag split by another one is dropped whole in the chat text, never left behind as a tag', () => {
+  assert.equal(toChatText('<<b>b>bold<</b>/b> and <<i>i>x<</i>/i>'), 'bold and x');
+  assert.equal(toChatText('Promise<void> and `<<b>b>`'), 'Promise<void> and `<<b>b>`');
+});

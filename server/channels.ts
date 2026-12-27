@@ -359,6 +359,15 @@ export function asideUrls(s: string, aside: (url: string) => string): string {
 /** The HTML tags an agent's Markdown may carry, opening or closing, with or without attributes. */
 const HTML_TAG = /<\/?(?:a|abbr|b|big|blockquote|br|center|code|dd|del|details|div|dl|dt|em|font|h[1-6]|hr|i|img|ins|kbd|li|mark|ol|p|pre|s|small|span|strike|strong|sub|summary|sup|table|tbody|td|tfoot|th|thead|tr|tt|u|ul|var)\b[^<>]*>/gi;
 
+/** Drops those tags until none is left, so a tag split by another (`<<b>b>`) cannot come back whole once the inner one goes. */
+function dropTags(s: string): string {
+  for (let before = ''; before !== s; ) {
+    before = s;
+    s = s.replace(HTML_TAG, '');
+  }
+  return s;
+}
+
 /** Markdown as plain chat text (WhatsApp style): **bold** → *bold*, headings bold, [label](url) → label (url).
  *  Fenced and inline code stay as written: nothing inside it is a mark, a link or a tag (set aside as `toSlack` does);
  *  nor is a link's address or a bare one (`asideUrls`). */
@@ -370,19 +379,15 @@ export function toChatText(md: string): string {
     // Markdown's autolinks (`<https://…>`, `<ada@example.com>`) are the address itself, not a tag to drop.
     .replace(/<((?:https?|mailto):[^\s<>]+)>/gi, (_m, url: string) => aside(url))
     .replace(/<([^\s<>@]+@[^\s<>@]+\.[a-z]{2,})>/gi, (_m, mail: string) => aside(mail));
-  return back(
-    asideUrls(s, aside)
-      .replace(/^#{1,6}\s+(.+)$/gm, (_m, h: string) => `*${unbold(h)}*`)
-      .replace(BOLD_ITALIC, '*_$1$2$3$4_*')
-      .replace(BOLD, '*$1*')
-      .replace(BOLD_UNDER, '*$1*')
-      .replace(/~~(.+?)~~/g, '~$1~')
-      // Only HTML's own tags go (`<b>`, `<details>`; `<br>` is a new line): `Promise<void>` or `Map<string, number>` is text.
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(HTML_TAG, '')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim(),
-  );
+  const marked = asideUrls(s, aside)
+    .replace(/^#{1,6}\s+(.+)$/gm, (_m, h: string) => `*${unbold(h)}*`)
+    .replace(BOLD_ITALIC, '*_$1$2$3$4_*')
+    .replace(BOLD, '*$1*')
+    .replace(BOLD_UNDER, '*$1*')
+    .replace(/~~(.+?)~~/g, '~$1~')
+    // Only HTML's own tags go (`<b>`, `<details>`; `<br>` is a new line): `Promise<void>` or `Map<string, number>` is text.
+    .replace(/<br\s*\/?>/gi, '\n');
+  return back(dropTags(marked).replace(/\n{3,}/g, '\n\n').trim());
 }
 
 /** Markdown without any marks, for messengers that show none (iMessage, an email's plain part). */
