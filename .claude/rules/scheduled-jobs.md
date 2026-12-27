@@ -17,7 +17,7 @@ The schedule pill, Details and work list use `cronText` in `web/cron.ts`. An hou
 
 A chat's next run in the sidebar (the line "Next run …" under its title, the clock on its row in the Scheduled section, that section's order) is `nextRunOf` in `web/rowstatus.ts`: the soonest job that is not paused, none when every job is paused (the row then says "Scheduled"), as the phone apps' `nextRunAt` (`RowStatus.swift`) and `nextRun` (`RowStatus.kt`). A paused job keeps its old `nextRunAt` until Resume. Test in `web/rowstatus.test.ts`.
 
-The phone apps also report their system time zone through `POST /api/settings/time-zone` (#1200). The foreground task-list refresh sends it after connecting and when the zone changes. The dedicated phone route changes only the authenticated person's time zone and replans their jobs that have no zone of their own.
+Every app (web, iPhone, Android) reports the system time zone through `POST /api/settings/time-zone` (#1200); `POST /api/settings` does not take it. The foreground task-list refresh sends it after connecting and when the zone changes. The dedicated phone route changes only the authenticated person's time zone and replans their jobs that have no zone of their own.
 
 Whitespace between cron fields and at either end does not change which job is scheduled, edited, moved or removed. Replacing a job keeps its id, state file and time zone (including none, so a job without one still follows the person). Calling the `schedule` tool again with the same cron keeps the fields not given (gate, connectors, model, fresh, time zone); an empty `gate` removes the gate.
 
