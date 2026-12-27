@@ -19,4 +19,4 @@ Care (docs/care.md is the spec): every install keeps itself healthy, one process
 
 See also (notes that name the same files; read them before you change shared rules): `nightly-care-retro`, `bug-reports`.
 
-A queued repair runs only while its chat still belongs to the person whose failure log holds it (`startRepairs`): a chat taken over since (handover.ts) drops it ("the chat has a new owner"), so the old owner's job and gate never start a turn as the new owner, who resumes the paused jobs after a look. Test `server/carerepairowner.test.ts`.
+A queued repair waits while its chat is held (`heldNow` in `server/runner.ts`, the same check a scheduled run waits on in `freeForRun`: a running or busy turn, a reminder, a placement, a run that is just starting, its computer), its gate runs or it waits at a limit. It runs only while its chat still belongs to the person whose failure log holds it (`startRepairs`): a chat taken over since (handover.ts) drops it ("the chat has a new owner"), so the old owner's job and gate never start a turn as the new owner, who resumes the paused jobs after a look. Test `server/carerepairowner.test.ts`.
