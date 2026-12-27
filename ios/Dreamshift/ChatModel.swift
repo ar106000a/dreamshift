@@ -627,7 +627,10 @@ final class ChatModel {
             let got = try? await api.events(id, etag: nil, folded: folded, limit: Self.page, before: from)
             guard let self else { return }
             self.loadingEarlier = false
-            guard let got, let page = got.events, self.earlierFrom == from, self.loadedFolded == folded else { return }
+            // The rows it goes in front of must still be shown: a poll meanwhile moves the page's start while an agent
+            // works (that page is still fine), but one that could not join dropped the rows before.
+            guard let got, let page = got.events, self.loadedFolded == folded,
+                  (self.held?.list ?? self.events).contains(where: { $0.id == from }) else { return }
             // A server from before older pages answers the chat's end again: there are no older pages to load from it.
             if page.contains(where: { $0.id == from }) { if self.older != 0 { self.older = 0 }; return }
             self.showEarlier(ChatPaging.prepend(shown: self.held?.list ?? self.events, from: from, page: page), older: got.older, from: got.from)
