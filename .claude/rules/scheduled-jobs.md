@@ -40,3 +40,5 @@ Scheduled keeps the selected task and job IDs when its rows reorder (`web/schedu
 State files of fresh runs live in `~/.taskdesk/workflow-state/<task>-<job>.md` (`statePath` in `schedgate.ts`). A job whose file is still in the old `~/.claude/workflow-state/` keeps using it (`statePathOf` / `stateFileOf` in `runner.ts`, `legacyStatePath`; remove after 2027-06-30). Test: `runner.test.ts`.
 
 Gate results (`server/schedgate.ts`, tested): one `skipped` check decides for both `gateDecision` (run or not) and `gateFailure` (care log): exit 1 without a timeout, or a `TASKDESK_SKIP` line even after a timeout. When the output passes 64 KB, `gateResult` keeps only the end and remembers a skip line it cut off as `skipLine`; it never writes a made-up line into the output.
+
+The job with a given cron that is not a goal check: `jobWithCron` in `server/addjob.ts`, used by `addJob` and the `schedule` tool alike.
