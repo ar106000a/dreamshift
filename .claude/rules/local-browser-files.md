@@ -44,7 +44,7 @@ A colour in an Excel file can also be a number of its palette (`indexed`), as in
 
 Empty sections of an Excel number format (`formatNumber` in `server/docview.ts`): the section goes by how many there are, as in Excel (two: positive and zero; negative. Three or more: positive; negative; zero), and an empty one shows nothing: `0;-0;;@` (Microsoft's way to hide zero values) leaves a zero cell empty, `0;` a negative one. Test `server/docview.test.ts`.
 
-Conditions in an Excel number format take precedence over the usual positive, negative and zero sections. The preview uses the first matching comparison or the remaining numeric section, so `[>=1000000]0.0,,"M";[>=1000]0.0,"K";0` shows `1.2K` for 1200 and `999` for 999. Test `server/docview.test.ts`.
+Conditions in an Excel number format take precedence over the usual positive, negative and zero sections. The preview uses the first matching comparison or the remaining numeric section (`pickSection` in `server/docview.ts`, the one place that picks a section and says how its sign is written), so `[>=1000000]0.0,,"M";[>=1000]0.0,"K";0` shows `1.2K` for 1200 and `999` for 999. Test `server/docview.test.ts`.
 
 A negative number keeps its minus sign in a conditional Excel format, both in a section picked by its condition (`-1500` with `[<999950]0.0,"K";0.0,,"M"` shows `-1.5K`) and in an unconditional one (`-5` with `[>=1000000]0.0,,"M";[>=1000]0.0,"K";0` shows `-5`). A section with its own `-` or parentheses gets no second sign, and one picked by a condition that only negative numbers meet (`[<0]0`) shows none, as in Excel. Test `server/docview.test.ts`.
 
