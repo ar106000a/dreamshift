@@ -12,6 +12,7 @@ paths:
   - "web/Issues.tsx"
   - "server/issues.test.ts"
   - "web/issues.test.ts"
+  - "web/fielddraft.ts"
   - "server/todos.ts"
   - "server/routes/todos.ts"
   - "web/todos.ts"
@@ -46,3 +47,5 @@ Imports (`server/issueimport.ts`: Linear, GitHub, CSV) match a to-do by the prov
 One lookup for people: an assignee in a request, an assignee cell of an import and the owner check of `agentTodoRefusal` all name a person through `personByRef` in `server/issues.ts` (id, else name or git email, any case). Text fields of requests go through its `text` (also `server/todos.ts`).
 
 See also (notes that name the same files; read them before you change shared rules): `http-server-routes`, `android-app`, `cards-iphone`.
+
+The open to-do's Title and Notes on the web save when the field loses the focus. A save from another window shows in a field the person did not change, also while it has the focus; text they typed stays and is saved on blur (`web/fielddraft.ts`, `fielddraft.test.ts`, #7592). The iPhone and Android editors fill their fields once, when they open.
