@@ -74,6 +74,9 @@ test("agoText follows the UI language", async () => {
     assert.equal(agoText(NOW - 5 * MIN, NOW), "vor 5 Min.");
     assert.equal(agoText(NOW - 3 * DAY, NOW), "vor 3 Tagen");
     assert.equal(agoText(NOW - 12 * SEC, NOW, { seconds: true }), "vor 12 s");
+    // The compact form of the chat and the list rows is translated too.
+    assert.equal(agoShort(NOW - 5 * MIN, NOW), "5 Min.");
+    assert.equal(agoShort(NOW - 21 * DAY, NOW), "3 Wo.");
   } finally {
     setLang("en");
   }
