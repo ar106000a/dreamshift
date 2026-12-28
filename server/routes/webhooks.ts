@@ -131,7 +131,8 @@ export async function handleIncomingWebhook(
 
   // A sender that delivers again (a timeout, a 5xx, Redeliver) gets the first answer instead of starting a second
   // task: GitHub, Sentry and Linear by their delivery id, anything else by an Idempotency-Key. Called before anything
-  // awaits, so the body is hashed as it comes in.
+  // awaits, so the body is hashed as it comes in. A refused delivery started nothing, so it runs again: the person may
+  // have fixed the webhook since.
   await idempotent(`webhook:${rec.id}`, req, res, async () => {
     const rl = checkWebhookRateLimit(rec.id);
     if (!rl.ok) {
@@ -182,7 +183,7 @@ export async function handleIncomingWebhook(
 
     if (result.status < 400) recordWebhookUse(rec.id);
     json(res, result.status, result.body);
-  }, Date.now(), ev?.delivery);
+  }, Date.now(), ev?.delivery, (status) => status < 300);
 }
 
 /** Registers authenticated management routes `/api/webhooks` and `/api/webhooks/:id`. */
